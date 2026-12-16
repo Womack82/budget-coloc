@@ -15,3 +15,7 @@ Petite app web (une seule page, pensée pour le cellulaire) qui montre combien i
 - Aide des parents, loyer, charges et épicerie à partir du mois d'emménagement. Loyer et charges partagés à 2.
 
 Valeurs de départ : environ 622 $ par mois d'avril à août (moyenne, juillet compris) et 56 $ par mois dès septembre.
+
+## Icône
+
+Le logo « Le curseur » (une maison comme poignée de curseur) sert d'icône : `icons/icon.svg` pour l'onglet, `icons/apple-touch-icon.png` pour l'écran d'accueil iPhone, et `manifest.webmanifest` pour Android.
