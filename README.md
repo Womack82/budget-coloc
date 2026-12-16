@@ -2,7 +2,7 @@
 
 Petite app web (une seule page, pensée pour le cellulaire) qui montre combien il reste par mois quand on emménage en colocation en 2027.
 
-- **Mon mois** : ce qui reste par mois avant septembre 2027 et à partir de septembre, avec le détail de ce qui rentre et de ce qui sort.
+- **Ma planification** : ce qui reste par mois avant septembre 2027 et à partir de septembre, avec le détail de ce qui rentre et de ce qui sort.
 - **Mes réglages** : des curseurs pour les heures, le taux horaire, les pourboires, l'aide des parents, le logement, les dépenses et les vacances. Les réglages sont gardés dans le navigateur (localStorage).
 
 ## Hypothèses de calcul (reprises du fichier Excel)

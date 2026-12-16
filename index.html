@@ -16,7 +16,8 @@ main{max-width:480px;margin:0 auto;padding:20px 18px 110px}
 h1{font-size:30px;line-height:1.1}
 .hi{margin:0;color:var(--mut);font-size:15px}
 .card{background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:16px}
-.per{padding:18px;margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.per{padding:18px;margin-top:18px;display:flex;flex-direction:column;gap:10px;transition:background-color .4s,color .4s;animation:pop .45s cubic-bezier(.2,.8,.2,1) backwards}
+.per+.per{animation-delay:.08s}
 .per h2{font-size:19px}
 .per .sub{margin:0;font-size:14px}
 .reste{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px}
@@ -25,9 +26,15 @@ h1{font-size:30px;line-height:1.1}
 .box{padding:4px 14px}
 .row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;border:0;background:none;font:700 16px Nunito,sans-serif;color:var(--ink);cursor:pointer;padding:0;text-align:left;gap:8px}
 .row span:last-child{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.row svg{transition:transform .2s}
+.row svg{transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.row{transition:transform .12s}
+.row:active{transform:scale(.98)}
 .row[aria-expanded=true] svg{transform:rotate(180deg)}
-.sum{margin:-8px 0 8px;font-size:13px;color:var(--mut)}
+.sum{margin:0;padding:0 0 10px;font-size:13px;color:var(--mut)}
+.fold{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.fold>div{overflow:hidden;visibility:hidden;transition:visibility 0s .3s}
+.fold.on{grid-template-rows:1fr;opacity:1}
+.fold.on>div{visibility:visible;transition:none}
 .det{padding:0 0 10px}
 .det p{margin:8px 0 2px;font-size:12px;font-weight:800;color:var(--mut)}
 .det div{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
@@ -35,7 +42,7 @@ h1{font-size:30px;line-height:1.1}
 hr{border:0;border-top:2px solid var(--ink);margin:0}
 .top{display:flex;align-items:center;gap:10px}
 .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 4px;position:sticky;top:8px;z-index:2}
-.mini div{padding:10px 14px}
+.mini div{padding:10px 14px;transition:background-color .4s,color .4s}
 .mini small{font-size:13px;font-weight:700}
 .mini .big{font-size:30px}
 .lab{margin:22px 0 8px;font-size:13px;font-weight:800;color:var(--mut)}
@@ -47,21 +54,31 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--acc)}
 .sel{display:flex;justify-content:space-between;align-items:center;gap:10px}
 select{font:700 16px Nunito,sans-serif;color:var(--acc2);background:var(--accbg);border:2px solid var(--ink);border-radius:12px;height:44px;padding:0 10px}
 .info{display:flex;justify-content:space-between;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
-.btn{font:700 15px Nunito,sans-serif;background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn{font:700 15px Nunito,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+@media(hover:hover){.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+select{transition:transform .1s}select:active{transform:scale(.97)}
 .note{font-size:13px;color:var(--mut)}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
+nav a{transition:color .2s}
+nav a svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+nav a:active svg{transform:scale(.85)}
 nav a[aria-current=page]{color:var(--acc2);font-weight:800}
+nav a[aria-current=page] svg{transform:translateY(-2px) scale(1.12)}
+section:not([hidden]){animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.row svg{transition:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
   <section id="v-mois">
-    <p class="hi">Salut toi</p>
-    <h1>Mon mois</h1>
+    <p class="hi">Salut Maïa</p>
+    <h1>Ma planification</h1>
     <div id="pers"></div>
     <p class="note" style="margin-top:18px">Montants par mois, en moyenne. Paie aux 2 semaines, retenues d'environ 10 % comprises.</p>
   </section>
@@ -78,7 +95,7 @@ nav a[aria-current=page]{color:var(--acc2);font-weight:800}
   </section>
 </main>
 <nav aria-label="Navigation">
-  <a href="#mon-mois" id="n-mois"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Mon mois</a>
+  <a href="#mon-mois" id="n-mois"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Ma planification</a>
   <a href="#reglages" id="n-reg"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Mes réglages</a>
 </nav>
 <script>
@@ -139,6 +156,29 @@ function avg(list){
 const tone=v=>v>=300?['var(--g)','var(--gi)','Tranquille ! Tu peux mettre une partie de côté.']:v>=0?['var(--o)','var(--oi)','Serré ! Va dans Mes réglages pour voir ce qui aide.']:['var(--r)','var(--ri)','Attention, tu dépenses plus que ce qui rentre.'];
 const open={};
 const chev='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+const fold=(on,html)=>`<div class="fold${on?' on':''}"><div>${html}</div></div>`;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+// Met à jour le DOM existant au lieu de tout remplacer, pour que les transitions CSS jouent.
+function morph(a,b){
+ if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+ if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return}
+ if(a.nodeType!==1)return;
+ for(const {name,value} of [...b.attributes])if(a.getAttribute(name)!==value)a.setAttribute(name,value);
+ for(const {name} of [...a.attributes])if(!b.hasAttribute(name))a.removeAttribute(name);
+ morphKids(a,b);
+}
+function morphKids(a,b){const ac=[...a.childNodes],bc=[...b.childNodes];bc.forEach((n,i)=>ac[i]?morph(ac[i],n):a.appendChild(n));ac.slice(bc.length).forEach(n=>n.remove())}
+function setHTML(el,html){const t=el.cloneNode(false);t.innerHTML=html;morphKids(el,t)}
+// Fait défiler le montant jusqu'à sa nouvelle valeur.
+function tween(el,to){
+ cancelAnimationFrame(el._raf);
+ const from=el._cur??to;
+ if(calm.matches||from===to){el._cur=to;el.textContent=fmt(to);return}
+ el.textContent=fmt(from);
+ const t0=performance.now(),d=450;
+ const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el._cur=from+(to-from)*e;el.textContent=fmt(el._cur);if(k<1)el._raf=requestAnimationFrame(step);else el._cur=to};
+ el._raf=requestAnimationFrame(step);
+}
 const line=(l,v)=>`<div><span>${l}</span><b>${fmt(v)}</b></div>`;
 
 function render(){
@@ -146,21 +186,22 @@ function render(){
  const per=[];
  if(p1.length)per.push({k:1,t:'Avant septembre 2027',s:`${p1.length>1?'De '+MOIS[p1[0].m-1]+' à août':'En août'}, ${S.h1} h par semaine`,o:avg(p1),vac:S.vacS>0&&S.vacM>=S.emm&&S.vacM<BAISSE,h:S.h1});
  if(p2.length)per.push({k:2,t:'À partir de septembre 2027',s:`De ${MOIS[p2[0].m-1]} à décembre, ${S.h2} h par semaine`,o:avg(p2),vac:S.vacS>0&&S.vacM>=Math.max(S.emm,BAISSE),h:S.h2});
- document.getElementById('pers').innerHTML=per.map(p=>{const o=p.o,[bg,fg,msg]=tone(o.reste);
+ setHTML(document.getElementById('pers'),per.map(p=>{const o=p.o,[bg,fg,msg]=tone(o.reste);
   const vac=p.vac?` Moyenne avec ${S.vacS} semaine${S.vacS>1?'s':''} de vacances sans paie en ${MOIS[S.vacM-1]}.`:'';
   return `<div class="card per" style="background:${bg};color:${fg}">
    <div><h2>${p.t}</h2><p class="sub">${p.s}</p></div>
-   <div class="reste"><span>Il te reste</span><span class="big">${fmt(o.reste)}</span><span>par mois</span></div>
+   <div class="reste"><span>Il te reste</span><span class="big" data-n="${Math.round(o.reste)}">${fmt(o.reste)}</span><span>par mois</span></div>
    <p class="msg">${msg}${vac}</p>
    <div class="card box" style="color:var(--ink)">
     <button class="row" type="button" aria-expanded="${!!open['r'+p.k]}" data-k="r${p.k}"><span>Ce qui rentre</span><span>${fmt(o.rev)}${chev}</span></button>
-    ${open['r'+p.k]?`<div class="det">${line(`Paie nette (${p.h} h, après retenues)`,o.paie)}${line('Pourboires',o.pb)}${line('Maman',o.mere)}${line('Papa',o.pere)}</div>`:`<p class="sum">Paie ${fmt(o.paie)} · Pourboires ${fmt(o.pb)} · Parents ${fmt(o.mere+o.pere)}</p>`}
+    ${fold(!open['r'+p.k],`<p class="sum">Paie ${fmt(o.paie)} · Pourboires ${fmt(o.pb)} · Parents ${fmt(o.mere+o.pere)}</p>`)}${fold(open['r'+p.k],`<div class="det">${line(`Paie nette (${p.h} h, après retenues)`,o.paie)}${line('Pourboires',o.pb)}${line('Maman',o.mere)}${line('Papa',o.pere)}</div>`)}
     <hr>
     <button class="row" type="button" aria-expanded="${!!open['s'+p.k]}" data-k="s${p.k}"><span>Ce qui sort</span><span>${fmt(o.dep)}${chev}</span></button>
-    ${open['s'+p.k]?`<div class="det"><p>Fixes · ${fmt(o.fixT)}</p>${line('Loyer (ta part)',o.loyer)}${line('Électricité + internet',o.charges)}${line('Épicerie',o.epic)}${line('Cellulaire',o.cell)}${o.autres?line('Autres',o.autres):''}<p>Plaisirs · ${fmt(o.plaT)}</p>${line('Uber',o.uber)}${line('Take-out',o.take)}${line('Sorties',o.sorties)}${line('Vêtements',o.vet)}</div>`:`<p class="sum">Fixes ${fmt(o.fixT)} · Plaisirs ${fmt(o.plaT)}</p>`}
-   </div></div>`}).join('');
+    ${fold(!open['s'+p.k],`<p class="sum">Fixes ${fmt(o.fixT)} · Plaisirs ${fmt(o.plaT)}</p>`)}${fold(open['s'+p.k],`<div class="det"><p>Fixes · ${fmt(o.fixT)}</p>${line('Loyer (ta part)',o.loyer)}${line('Électricité + internet',o.charges)}${line('Épicerie',o.epic)}${line('Cellulaire',o.cell)}${o.autres?line('Autres',o.autres):''}<p>Plaisirs · ${fmt(o.plaT)}</p>${line('Uber',o.uber)}${line('Take-out',o.take)}${line('Sorties',o.sorties)}${line('Vêtements',o.vet)}</div>`)}
+   </div></div>`}).join(''));
+ document.querySelectorAll('#pers .big[data-n]').forEach(el=>tween(el,+el.dataset.n));
  const mini=(id,o)=>{const el=document.getElementById(id),v=document.getElementById(id+'v');
-  if(!o){el.hidden=true;return}el.hidden=false;const [bg,fg]=tone(o.reste);el.style.background=bg;el.style.color=fg;v.textContent=fmt(o.reste)};
+  if(!o){el.hidden=true;return}el.hidden=false;const [bg,fg]=tone(o.reste);el.style.background=bg;el.style.color=fg;tween(v,o.reste)};
  mini('m1',p1.length?avg(p1):null);mini('m2',p2.length?avg(p2):null);
  document.getElementById('partL').textContent=fmt(S.loyer/2);
  document.getElementById('partC').textContent=fmt(S.charges/2);
