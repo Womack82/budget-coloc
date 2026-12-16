@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon budget coloc</title>
+<meta name="claude:search" content="Une petite app de budget mobile, en français, pour une jeune qui emménage en colocation. On règle ses heures, son loyer, l'aide des parents et ses dépenses avec des curseurs, et l'app montre combien il reste par mois avant et après septembre. Style pop : couleurs vives, contours noirs épais, police arrondie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFF4D6;--ink:#111;--mut:#4A4A4A;--acc:#D6246E;--acc2:#B0175A;--accbg:#FFD6E7;--g:#7CF2B0;--gi:#0B3D26;--o:#FFB86B;--oi:#4A2000;--r:#FF8A80;--ri:#4A0D08}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Fredoka,Nunito,sans-serif;margin:0}
+main{max-width:480px;margin:0 auto;padding:20px 18px 110px}
+h1{font-size:30px;line-height:1.1}
+.hi{margin:0;color:var(--mut);font-size:15px}
+.card{background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:16px}
+.per{padding:18px;margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.per h2{font-size:19px}
+.per .sub{margin:0;font-size:14px}
+.reste{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.big{font-size:56px;line-height:1;font-weight:700}
+.msg{margin:0;font-size:14px}
+.box{padding:4px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;border:0;background:none;font:700 16px Nunito,sans-serif;color:var(--ink);cursor:pointer;padding:0;text-align:left;gap:8px}
+.row span:last-child{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.row svg{transition:transform .2s}
+.row[aria-expanded=true] svg{transform:rotate(180deg)}
+.sum{margin:-8px 0 8px;font-size:13px;color:var(--mut)}
+.det{padding:0 0 10px}
+.det p{margin:8px 0 2px;font-size:12px;font-weight:800;color:var(--mut)}
+.det div{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+.det b{font-weight:700;white-space:nowrap}
+hr{border:0;border-top:2px solid var(--ink);margin:0}
+.top{display:flex;align-items:center;gap:10px}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 4px;position:sticky;top:8px;z-index:2}
+.mini div{padding:10px 14px}
+.mini small{font-size:13px;font-weight:700}
+.mini .big{font-size:30px}
+.lab{margin:22px 0 8px;font-size:13px;font-weight:800;color:var(--mut)}
+.set{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.f label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
+.f output{color:var(--acc2);white-space:nowrap}
+.f small{display:block;color:var(--mut);font-size:13px}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--acc)}
+.sel{display:flex;justify-content:space-between;align-items:center;gap:10px}
+select{font:700 16px Nunito,sans-serif;color:var(--acc2);background:var(--accbg);border:2px solid var(--ink);border-radius:12px;height:44px;padding:0 10px}
+.info{display:flex;justify-content:space-between;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
+.btn{font:700 15px Nunito,sans-serif;background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.note{font-size:13px;color:var(--mut)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
+nav a[aria-current=page]{color:var(--acc2);font-weight:800}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.row svg{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="v-mois">
+    <p class="hi">Salut toi</p>
+    <h1>Mon mois</h1>
+    <div id="pers"></div>
+    <p class="note" style="margin-top:18px">Montants par mois, en moyenne. Paie aux 2 semaines, retenues d'environ 10 % comprises.</p>
+  </section>
+
+  <section id="v-reg" hidden>
+    <div class="top"><h1>Mes réglages</h1></div>
+    <div class="mini">
+      <div class="card" id="m1"><small>Avant sept.</small><div class="big" id="m1v"></div></div>
+      <div class="card" id="m2"><small>Dès sept.</small><div class="big" id="m2v"></div></div>
+    </div>
+    <div id="form"></div>
+    <p class="note">L'emménagement est payé par tes parents : aucun frais unique n'est prévu.</p>
+    <button class="btn" id="reset" type="button">Remettre les valeurs de départ</button>
+  </section>
+</main>
+<nav aria-label="Navigation">
+  <a href="#mon-mois" id="n-mois"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Mon mois</a>
+  <a href="#reglages" id="n-reg"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Mes réglages</a>
+</nav>
+<script>
+{
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const BAISSE=9, PAIES=26/12, RET=0.10, REF_H=21;
+const DEF={emm:4,taux:16,h1:30,h2:21,pb:275,mere:100,pere:400,loyer:1900,charges:200,epic:600,cell:50,autres:0,uber:100,take:200,sorties:150,vet:200,vacS:2,vacM:7};
+const KEY='budget-coloc-v1';
+let S={...DEF};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...DEF,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const sel=(id,label,note)=>({t:'sel',id,label,note});
+const sl=(id,label,u,min,max,step,note)=>({t:'sl',id,label,u,min,max,step,note});
+const FORM=[
+ ['Emménagement',[sel('emm','Mois d’emménagement','L’aide des parents commence ce mois-là')]],
+ ['Travail',[sl('taux','Taux horaire',' $',14,25,0.5),sl('h1','Heures/sem. avant sept.',' h',0,40,1),sl('h2','Heures/sem. dès sept.',' h',0,40,1),sl('pb','Pourboires aux 2 semaines',' $',0,600,5,'Pour 21 h par semaine. Ça suit tes heures.')]],
+ ['Aide des parents (par mois)',[sl('mere','Maman',' $',0,600,25),sl('pere','Papa',' $',0,800,25)]],
+ ['Logement en coloc (à 2)',[sl('loyer','Loyer de l’appart',' $',800,3000,25),sl('charges','Électricité + internet',' $',0,400,10),{t:'info',id:'partL',label:'Ta part du loyer'},{t:'info',id:'partC',label:'Ta part des charges'}]],
+ ['Dépenses fixes (par mois)',[sl('epic','Épicerie',' $',0,1000,25,'Pas d’épicerie avant l’emménagement'),sl('cell','Cellulaire',' $',0,150,5),sl('autres','Autres (assurances, abonnements…)',' $',0,300,10)]],
+ ['Plaisirs (par mois)',[sl('uber','Uber',' $',0,300,10),sl('take','Take-out',' $',0,400,10),sl('sorties','Sorties',' $',0,400,10),sl('vet','Vêtements',' $',0,400,10)]],
+ ['Vacances d’été (sans paie)',[sl('vacS','Semaines de vacances','',0,6,1),sel('vacM','Mois des vacances')]]
+];
+const fmt=n=>Math.round(n).toLocaleString('fr-CA').replace(/ | /g,' ')+' $';
+const fv=(f,v)=>f.u===' $'?fmt(v):v+(f.u||'');
+
+document.getElementById('form').innerHTML=FORM.map(([t,fs])=>`<p class="lab">${t}</p><div class="card set">${fs.map(f=>{
+ if(f.t==='sel'){const opts=(f.id==='emm'?MOIS.slice(0,BAISSE-1):MOIS).map((m,i)=>`<option value="${i+1}">${m[0].toUpperCase()+m.slice(1)}</option>`).join('');
+  return `<div class="sel"><div><label for="${f.id}" style="font-weight:700">${f.label}</label>${f.note?`<small class="note" style="display:block">${f.note}</small>`:''}</div><select id="${f.id}">${opts}</select></div>`}
+ if(f.t==='info')return `<div class="info"><span>${f.label}</span><b id="${f.id}"></b></div>`;
+ return `<div class="f"><label for="${f.id}"><span>${f.label}</span><output id="o-${f.id}"></output></label><input type="range" id="${f.id}" min="${f.min}" max="${f.max}" step="${f.step}">${f.note?`<small>${f.note}</small>`:''}</div>`}).join('')}</div>`).join('');
+
+const ALL=FORM.flatMap(x=>x[1]).filter(f=>f.t!=='info');
+const fill=()=>ALL.forEach(f=>{const e=document.getElementById(f.id);e.value=S[f.id];if(f.t==='sl')document.getElementById('o-'+f.id).textContent=fv(f,S[f.id])});
+
+function months(){
+ const r=[];
+ for(let m=1;m<=12;m++){
+  const h=m<BAISSE?S.h1:S.h2, coloc=m>=S.emm;
+  let paie=S.taux*h*2*PAIES*(1-RET), pb=S.pb*(h/REF_H)*PAIES;
+  if(m===S.vacM&&S.vacS>0){paie-=S.taux*h*S.vacS*(1-RET);pb-=S.pb/2*(h/REF_H)*S.vacS}
+  paie=Math.max(0,paie);pb=Math.max(0,pb);
+  const mere=coloc?S.mere:0,pere=coloc?S.pere:0;
+  const fix={loyer:coloc?S.loyer/2:0,charges:coloc?S.charges/2:0,epic:coloc?S.epic:0,cell:S.cell,autres:S.autres};
+  const pla={uber:S.uber,take:S.take,sorties:S.sorties,vet:S.vet};
+  r.push({m,coloc,paie,pb,mere,pere,fix,pla});
+ }
+ return r;
+}
+function avg(list){
+ const n=list.length,a=k=>list.reduce((s,x)=>s+k(x),0)/n;
+ const o={paie:a(x=>x.paie),pb:a(x=>x.pb),mere:a(x=>x.mere),pere:a(x=>x.pere),
+  loyer:a(x=>x.fix.loyer),charges:a(x=>x.fix.charges),epic:a(x=>x.fix.epic),cell:a(x=>x.fix.cell),autres:a(x=>x.fix.autres),
+  uber:a(x=>x.pla.uber),take:a(x=>x.pla.take),sorties:a(x=>x.pla.sorties),vet:a(x=>x.pla.vet)};
+ o.rev=o.paie+o.pb+o.mere+o.pere;o.fixT=o.loyer+o.charges+o.epic+o.cell+o.autres;o.plaT=o.uber+o.take+o.sorties+o.vet;o.dep=o.fixT+o.plaT;o.reste=o.rev-o.dep;
+ return o;
+}
+const tone=v=>v>=300?['var(--g)','var(--gi)','Tranquille ! Tu peux mettre une partie de côté.']:v>=0?['var(--o)','var(--oi)','Serré ! Va dans Mes réglages pour voir ce qui aide.']:['var(--r)','var(--ri)','Attention, tu dépenses plus que ce qui rentre.'];
+const open={};
+const chev='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+const line=(l,v)=>`<div><span>${l}</span><b>${fmt(v)}</b></div>`;
+
+function render(){
+ const ms=months(), p1=ms.filter(x=>x.coloc&&x.m<BAISSE), p2=ms.filter(x=>x.coloc&&x.m>=BAISSE);
+ const per=[];
+ if(p1.length)per.push({k:1,t:'Avant septembre 2027',s:`${p1.length>1?'De '+MOIS[p1[0].m-1]+' à août':'En août'}, ${S.h1} h par semaine`,o:avg(p1),vac:S.vacS>0&&S.vacM>=S.emm&&S.vacM<BAISSE,h:S.h1});
+ if(p2.length)per.push({k:2,t:'À partir de septembre 2027',s:`De ${MOIS[p2[0].m-1]} à décembre, ${S.h2} h par semaine`,o:avg(p2),vac:S.vacS>0&&S.vacM>=Math.max(S.emm,BAISSE),h:S.h2});
+ document.getElementById('pers').innerHTML=per.map(p=>{const o=p.o,[bg,fg,msg]=tone(o.reste);
+  const vac=p.vac?` Moyenne avec ${S.vacS} semaine${S.vacS>1?'s':''} de vacances sans paie en ${MOIS[S.vacM-1]}.`:'';
+  return `<div class="card per" style="background:${bg};color:${fg}">
+   <div><h2>${p.t}</h2><p class="sub">${p.s}</p></div>
+   <div class="reste"><span>Il te reste</span><span class="big">${fmt(o.reste)}</span><span>par mois</span></div>
+   <p class="msg">${msg}${vac}</p>
+   <div class="card box" style="color:var(--ink)">
+    <button class="row" type="button" aria-expanded="${!!open['r'+p.k]}" data-k="r${p.k}"><span>Ce qui rentre</span><span>${fmt(o.rev)}${chev}</span></button>
+    ${open['r'+p.k]?`<div class="det">${line(`Paie nette (${p.h} h, après retenues)`,o.paie)}${line('Pourboires',o.pb)}${line('Maman',o.mere)}${line('Papa',o.pere)}</div>`:`<p class="sum">Paie ${fmt(o.paie)} · Pourboires ${fmt(o.pb)} · Parents ${fmt(o.mere+o.pere)}</p>`}
+    <hr>
+    <button class="row" type="button" aria-expanded="${!!open['s'+p.k]}" data-k="s${p.k}"><span>Ce qui sort</span><span>${fmt(o.dep)}${chev}</span></button>
+    ${open['s'+p.k]?`<div class="det"><p>Fixes · ${fmt(o.fixT)}</p>${line('Loyer (ta part)',o.loyer)}${line('Électricité + internet',o.charges)}${line('Épicerie',o.epic)}${line('Cellulaire',o.cell)}${o.autres?line('Autres',o.autres):''}<p>Plaisirs · ${fmt(o.plaT)}</p>${line('Uber',o.uber)}${line('Take-out',o.take)}${line('Sorties',o.sorties)}${line('Vêtements',o.vet)}</div>`:`<p class="sum">Fixes ${fmt(o.fixT)} · Plaisirs ${fmt(o.plaT)}</p>`}
+   </div></div>`}).join('');
+ const mini=(id,o)=>{const el=document.getElementById(id),v=document.getElementById(id+'v');
+  if(!o){el.hidden=true;return}el.hidden=false;const [bg,fg]=tone(o.reste);el.style.background=bg;el.style.color=fg;v.textContent=fmt(o.reste)};
+ mini('m1',p1.length?avg(p1):null);mini('m2',p2.length?avg(p2):null);
+ document.getElementById('partL').textContent=fmt(S.loyer/2);
+ document.getElementById('partC').textContent=fmt(S.charges/2);
+}
+
+document.getElementById('pers').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;open[b.dataset.k]=!open[b.dataset.k];render();document.querySelector(`.row[data-k="${b.dataset.k}"]`)?.focus()});
+document.getElementById('form').addEventListener('input',e=>{const f=ALL.find(x=>x.id===e.target.id);if(!f)return;S[f.id]=Number(e.target.value);if(f.t==='sl')document.getElementById('o-'+f.id).textContent=fv(f,S[f.id]);save();render()});
+document.getElementById('reset').addEventListener('click',()=>{S={...DEF};save();fill();render()});
+
+function route(){const reg=location.hash==='#reglages';document.getElementById('v-reg').hidden=!reg;document.getElementById('v-mois').hidden=reg;
+ document.getElementById('n-reg').toggleAttribute('aria-current',reg);document.getElementById('n-mois').toggleAttribute('aria-current',!reg);
+ if(reg)document.getElementById('n-reg').setAttribute('aria-current','page');else document.getElementById('n-mois').setAttribute('aria-current','page');window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+fill();render();route();
+}
+</script>
+</body>
+</html>
